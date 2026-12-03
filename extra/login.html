@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login and Sign Up - Jazan University</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f3f4f8; color: #222; min-height: 100vh; }
+
+  .page-title { text-align: center; background: #008060; color: #fff; padding: 14px; font-size: 18px; font-weight: bold; }
+  .page-title a { color: #ffff33; margin-left: 16px; font-size: 14px; text-decoration: none; }
+
+  .auth-wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 40px 16px 50px; }
+  .card { width: 380px; max-width: 100%; border-radius: 22px; padding: 36px 30px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+  .card h2 { text-align: center; margin-bottom: 6px; }
+  .card .sub { text-align: center; font-size: 14px; color: #666; margin-bottom: 22px; }
+  .card label { display: block; font-size: 14px; margin: 12px 0 6px; font-weight: 600; }
+  .card input[type=email], .card input[type=password], .card input[type=text] {
+    width: 100%; padding: 12px 14px; border: 1px solid #d5d8e0; border-radius: 8px; background: #f7f8fb; font-size: 15px; outline: none; }
+  .card input:focus { border-color: #6a5acd; box-shadow: 0 0 0 3px rgba(106,90,205,.2); }
+
+  /* Login */
+  .login-card { background: #fff; }
+  .login-card h2 { font-size: 30px; }
+  .btn-main { width: 100%; margin-top: 22px; padding: 13px; border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+    background: linear-gradient(90deg, #5b7fe8, #7b4fa8); }
+  .btn-main:hover { opacity: .9; }
+  .forgot { display: block; text-align: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; color: #5b7fe8; font-size: 14px; text-decoration: none; }
+
+  /* Sign Up */
+  .signup-card { background: linear-gradient(180deg, #a855f7, #6d28d9); padding-top: 50px; }
+  .signup-inner { background: #fff; border-radius: 22px; padding: 28px 24px; }
+  .signup-inner h2 { font-size: 22px; margin-bottom: 18px; }
+  .field { position: relative; margin-bottom: 14px; }
+  .field .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+  .field input { padding-left: 44px !important; border-radius: 30px !important; }
+  .field .eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; }
+  .terms { font-size: 12px; color: #666; display: flex; gap: 6px; align-items: center; justify-content: center; margin: 8px 0; }
+  .btn-create { display: block; margin: 12px auto 0; padding: 11px 30px; border: none; border-radius: 30px; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5); }
+  .have { text-align: center; font-size: 12px; color: #777; margin-top: 14px; }
+  .have a { color: #6d28d9; font-weight: bold; text-decoration: none; }
+
+  .msg { text-align: center; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .msg.err { color: #c62828; }
+  .msg.ok { color: #2e7d32; }
+</style>
+</head>
+<body>
+
+<div class="page-title">Jazan University - Login &amp; Sign Up <a href="index.html">← Back to website</a></div>
+
+<div class="auth-wrap">
+
+  <!-- Login -->
+  <div class="card login-card">
+    <h2>Welcome Back</h2>
+    <p class="sub">Sign in to your account to continue</p>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email Address</label>
+      <input type="email" id="loginEmail" placeholder="Enter your email">
+      <label for="loginPass">Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password">
+      <button type="submit" class="btn-main">Sign In</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+    <a href="#" class="forgot">Forgot your password?</a>
+  </div>
+
+  <!-- Sign Up -->
+  <div class="card signup-card">
+    <div class="signup-inner">
+      <h2>Sign Up</h2>
+      <form id="signupForm" novalidate>
+        <div class="field"><span class="ico">👤</span><input type="text" id="suName" placeholder="Name"></div>
+        <div class="field"><span class="ico">✉️</span><input type="email" id="suEmail" placeholder="E-mail"></div>
+        <div class="field"><span class="ico">🔒</span><input type="password" id="suPass" placeholder="Password"><span class="eye" id="eye">👁</span></div>
+        <div class="terms"><input type="checkbox" id="suTerms"> <label for="suTerms" style="margin:0;font-weight:normal">I read and agree to <b>Terms &amp; Conditions</b></label></div>
+        <button type="submit" class="btn-create">CREATE ACCOUNT</button>
+        <div class="msg" id="signupMsg"></div>
+      </form>
+      <div class="have">Already have an account? <a href="#">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const m = document.getElementById('loginMsg');
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    if (!emailRe.test(email)) { m.className = 'msg err'; m.textContent = 'Please enter a valid email.'; return; }
+    if (pass.length < 6) { m.className = 'msg err'; m.textContent = 'Password must be at least 6 characters.'; return; }
+    m.className = 'msg ok'; m.textContent = 'Signed in successfully!';
+  });
+
+  document.getElementById('signupForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const m = document.getElementById('signupMsg');
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const pass = document.getElementById('suPass').value;
+    const terms = document.getElementById('suTerms').checked;
+    if (!name) { m.className = 'msg err'; m.textContent = 'Please enter your name.'; return; }
+    if (!emailRe.test(email)) { m.className = 'msg err'; m.textContent = 'Please enter a valid email.'; return; }
+    if (pass.length < 6) { m.className = 'msg err'; m.textContent = 'Password must be at least 6 characters.'; return; }
+    if (!terms) { m.className = 'msg err'; m.textContent = 'You must agree to the Terms & Conditions.'; return; }
+    m.className = 'msg ok'; m.textContent = 'Account created successfully!';
+  });
+
+  document.getElementById('eye').addEventListener('click', () => {
+    const p = document.getElementById('suPass');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  });
+</script>
+</body>
+</html>
